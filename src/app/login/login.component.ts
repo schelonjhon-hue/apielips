@@ -17,7 +17,7 @@ export class LoginComponent {
 
   constructor(private router: Router) {}
 
-  // 🔐 JWT doğrulama için Public Key
+  // public key
   private publicKey = `-----BEGIN PUBLIC KEY-----
 MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqxBwJS1TB6SVwHBPxlhk
 Bpl2L2e/g28qNLOcfDoe+5Q81a2hxoMNO4of1WU+LXs/yWVz99GPZ+nGZ9bAtY5l
@@ -28,7 +28,7 @@ FeGqwG5i6h3cusDAUw+dAFR7edtREXmv48/+/MkvCEPv34EP0ywrD+Z/0f38UHiL
 RwIDAQAB
 -----END PUBLIC KEY-----`;
 
-  // 🔹 Giriş fonksiyonu
+  //Giriş fonksiyonu
   async onSubmit() {
     this.loading = true;
     try {
@@ -54,11 +54,11 @@ RwIDAQAB
         return;
       }
 
-      // 🔍 Token doğrulama
+      // tokeni validate yap
       const publicKeyImported = await importSPKI(this.publicKey, 'RS256');
       await jwtVerify(token, publicKeyImported);
 
-      // 🔸 Token kaydet
+      //tokeni local e kaydett
       localStorage.setItem('token', token);
 
       alert('✅ Giriş başarılı!');
