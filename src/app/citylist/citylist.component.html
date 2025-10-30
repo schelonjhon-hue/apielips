@@ -1,0 +1,167 @@
+<div [class]="darkMode ? 'bg-[#0a0a0f] text-green-300' : 'bg-[#e5e7eb] text-gray-800'"
+     class="min-h-screen flex transition-all duration-500 font-mono">
+
+  <!-- SIDEBAR -->
+  <aside
+    (mouseenter)="sidebarOpen = true"
+    (mouseleave)="sidebarOpen = false"
+    [class]="darkMode
+      ? (sidebarOpen ? 'w-64 bg-[#0e0e14]' : 'w-20 bg-[#0e0e14]') 
+      : (sidebarOpen ? 'w-64 bg-[#f3f4f6]' : 'w-20 bg-[#f3f4f6]')"
+    class="border-r p-4 flex flex-col justify-between transition-all duration-300 shadow-md overflow-hidden">
+
+    <div>
+      <!-- Logo / Başlık -->
+      <h1
+        [class.hidden]="!sidebarOpen"
+        [class]="darkMode ? 'text-green-400' : 'text-blue-600'"
+        class="text-2xl font-bold tracking-widest mb-10">
+        Api<span [class]="darkMode ? 'text-green-600' : 'text-blue-700'">Elips</span>
+      </h1>
+
+      <!-- Menü -->
+      <nav class="flex flex-col gap-3">
+        <button
+          (click)="changeView('cities')"
+          [attr.title]="!sidebarOpen ? 'Şehirler' : null"
+          class="flex items-center gap-3 w-full px-3 py-2 rounded-md hover:opacity-80 transition text-left"
+          [class]="currentView === 'cities'
+            ? (darkMode ? 'bg-green-700/20 font-semibold' : 'bg-blue-200/40 text-blue-800 font-semibold')
+            : ''">
+          <span class="text-lg">🏙️</span>
+          <span [class.hidden]="!sidebarOpen">Şehirler</span>
+        </button>
+
+        <button
+          (click)="changeView('districts')"
+          [disabled]="districts.length === 0"
+          [attr.title]="!sidebarOpen ? 'İlçeler' : null"
+          class="flex items-center gap-3 w-full px-3 py-2 rounded-md hover:opacity-80 transition disabled:opacity-40 disabled:cursor-not-allowed"
+          [class]="currentView === 'districts'
+            ? (darkMode ? 'bg-green-700/20 font-semibold' : 'bg-blue-200/40 text-blue-800 font-semibold')
+            : ''">
+          <span class="text-lg">📊</span>
+          <span [class.hidden]="!sidebarOpen">İlçeler</span>
+        </button>
+
+        <button
+          (click)="changeView('categories')"
+          [disabled]="categories.length === 0"
+          [attr.title]="!sidebarOpen ? 'Kategoriler' : null"
+          class="flex items-center gap-3 w-full px-3 py-2 rounded-md hover:opacity-80 transition disabled:opacity-40 disabled:cursor-not-allowed"
+          [class]="currentView === 'categories'
+            ? (darkMode ? 'bg-green-700/20 font-semibold' : 'bg-blue-200/40 text-blue-800 font-semibold')
+            : ''">
+          <span class="text-lg">🧩</span>
+          <span [class.hidden]="!sidebarOpen">Kategoriler</span>
+        </button>
+
+        <button
+          (click)="changeView('apartments')"
+          [disabled]="apartments.length === 0"
+          [attr.title]="!sidebarOpen ? 'Apartmanlar' : null"
+          class="flex items-center gap-3 w-full px-3 py-2 rounded-md hover:opacity-80 transition disabled:opacity-40 disabled:cursor-not-allowed"
+          [class]="currentView === 'apartments'
+            ? (darkMode ? 'bg-green-700/20 font-semibold' : 'bg-blue-200/40 text-blue-800 font-semibold')
+            : ''">
+          <span class="text-lg">🏢</span>
+          <span [class.hidden]="!sidebarOpen">Apartmanlar</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Footer: Tema ve mail -->
+    <div class="flex items-center justify-between mt-10">
+      <span class="text-sm opacity-70" [class.hidden]="!sidebarOpen">apielips@terminal</span>
+      <button
+        (click)="toggleTheme()"
+        [class]="darkMode ? 'bg-green-500/30 hover:bg-green-500/50' : 'bg-blue-500/20 hover:bg-blue-500/40 text-blue-800'"
+        class="px-3 py-1 rounded-md transition text-sm font-semibold">
+        {{ darkMode ? '🌙' : '☀️' }}
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="flex-1 p-10 transition-all">
+    <div class="flex justify-between items-center mb-10">
+      <h2 [class]="darkMode ? 'text-green-400' : 'text-blue-700'" class="text-3xl font-bold">
+        Şehir Yönetim Paneli
+      </h2>
+    </div>
+
+    <!-- Yükleniyor -->
+    <div *ngIf="loading" class="text-center py-6 animate-pulse">
+      Veriler yükleniyor...
+    </div>
+
+    <!-- Şehirler -->
+    <div *ngIf="currentView === 'cities' && !loading" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div *ngFor="let city of cities"
+           (click)="toggleDistricts(city.id)"
+           [class]="darkMode
+             ? 'bg-[#12121a] border-green-500/40 hover:bg-[#161625]'
+             : 'bg-[#f8fafc] border-blue-300 hover:bg-[#e2e8f0]'"
+           class="group border rounded-xl p-5 cursor-pointer transition-all shadow hover:shadow-lg">
+        <div class="flex justify-between items-center">
+          <h4 [class]="darkMode ? 'text-green-300' : 'text-blue-700'" class="text-lg font-semibold">{{ city.name }}</h4>
+          <div [class]="darkMode ? 'text-green-400' : 'text-blue-600'"
+               class="text-xl group-hover:translate-x-1 transition">▶</div>
+        </div>
+        <p [class]="darkMode ? 'text-green-500/70' : 'text-blue-500/70'" class="text-sm mt-1">
+          {{ city.population | number }} kişi
+        </p>
+      </div>
+    </div>
+
+    <!-- İlçeler -->
+    <div *ngIf="currentView === 'districts' && !loading" class="mt-6 overflow-x-auto">
+      <table [class]="darkMode ? 'border-green-700/40 text-green-200' : 'border-blue-300 text-blue-800'"
+             class="min-w-full border text-sm rounded-lg overflow-hidden shadow-sm">
+        <thead [class]="darkMode ? 'bg-green-800/20' : 'bg-blue-100/60'">
+          <tr>
+            <th class="py-3 px-5 text-left">İlçe Adı</th>
+            <th class="py-3 px-5 text-left">Nüfus</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let district of districts"
+              (click)="toggleCategories(district.id)"
+              [class]="darkMode ? 'hover:bg-green-800/20' : 'hover:bg-blue-100/70'"
+              class="cursor-pointer transition">
+            <td class="py-2 px-5">{{ district.name }}</td>
+            <td class="py-2 px-5">{{ district.population | number }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Kategoriler -->
+    <div *ngIf="currentView === 'categories' && !loading" class="mt-10">
+      <div class="flex flex-wrap gap-3">
+        <span *ngFor="let cat of categories"
+              (click)="toggleApartments(cat.id)"
+              [class]="darkMode
+                ? 'bg-green-600/20 border-green-400/40 text-green-300 hover:bg-green-500/40 hover:text-black'
+                : 'bg-[#e0f2fe] border-blue-300 text-blue-800 hover:bg-blue-400 hover:text-white'"
+              class="border px-4 py-2 rounded-full text-sm font-semibold cursor-pointer transition">
+          {{ cat.name }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Apartmanlar -->
+    <div *ngIf="currentView === 'apartments' && !loading" class="mt-10">
+      <div *ngIf="apartments.length === 0" class="text-gray-500">
+        Apartman bulunamadı.
+      </div>
+      <div *ngFor="let apt of apartments" class="mb-4 p-4 bg-black rounded shadow">
+        <h3 class="text-lg font-semibold">{{ apt.name }}</h3>
+        
+        <p>Şehir: {{ apt.city.name }} / {{ apt.district.name }}</p>
+        <p>Yönetici: {{ apt.manager.name }} {{ apt.manager.surname }}</p>
+        
+      </div>
+    </div>
+  </main>
+</div>
